@@ -191,6 +191,7 @@ Set a Thread ID and Poster UID in the settings. When a new blacklist run is star
 - **Settings are safe on reactivation.** Deactivating/activating (e.g. after an update) never resets your settings, categories or entries.
 - **Task schedule changes apply immediately.** The task row is synchronised with the settings on every ACP page load; check **ACP → Tools → Blacklist → Task Status** if in doubt.
 - **Deleted accounts stay visible.** If a listed account is deleted, the entry stays with a struck-through name and an "(account deleted)" note.
+- **Penalties with RPG Economy.** If the RPG Economy plugin is installed, the category form in **ACP → Tools → Blacklist** shows an extra row “Penalty (RPG Economy)”. The amount is deducted automatically for every new entry in that category and the person concerned is notified. The penalty is also shown below the category name on the blacklist and in the activity overview.
 - **Finished scenes resolve automatically.** When a participant marks their part of a scene as finished in Logbook, their own open entries for that scene are resolved. Once only one active participant is left, all open entries for that scene are resolved.
 
 ---

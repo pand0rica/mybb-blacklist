@@ -163,7 +163,7 @@ function blacklist_acp_categories(): void
 
 function blacklist_acp_add_category(): void
 {
-    global $db, $mybb, $lang, $page;
+    global $db, $mybb, $lang, $page, $plugins;
 
     if ($mybb->request_method === 'post') {
 
@@ -175,7 +175,12 @@ function blacklist_acp_add_category(): void
             return;
         }
 
-        $db->insert_query('blacklist_categories', blacklist_acp_build_category_data($input));
+        $new_id = (int) $db->insert_query('blacklist_categories', blacklist_acp_build_category_data($input));
+
+        // Let other plugins store their own per-category settings
+        $hook_args = ['category_id' => $new_id, 'is_new' => true];
+        $plugins->run_hooks('blacklist_category_saved', $hook_args);
+
         flash_message($lang->blacklist_category_saved, 'success');
         admin_redirect('index.php?module=tools-blacklist');
     }
@@ -189,7 +194,7 @@ function blacklist_acp_add_category(): void
 
 function blacklist_acp_edit_category(): void
 {
-    global $db, $mybb, $lang, $page;
+    global $db, $mybb, $lang, $page, $plugins;
 
     $id = (int) $mybb->get_input('id', MyBB::INPUT_INT);
     $query = $db->simple_select('blacklist_categories', '*', 'id = ' . $id);
@@ -211,6 +216,11 @@ function blacklist_acp_edit_category(): void
         }
 
         $db->update_query('blacklist_categories', blacklist_acp_build_category_data($input), 'id = ' . $id);
+
+        // Let other plugins store their own per-category settings
+        $hook_args = ['category_id' => $id, 'is_new' => false];
+        $plugins->run_hooks('blacklist_category_saved', $hook_args);
+
         flash_message($lang->blacklist_category_saved, 'success');
         admin_redirect('index.php?module=tools-blacklist');
     }
@@ -224,7 +234,7 @@ function blacklist_acp_edit_category(): void
 
 function blacklist_acp_delete_category(): void
 {
-    global $db, $mybb, $lang;
+    global $db, $mybb, $lang, $plugins;
 
     // Only on POST – admin/index.php has validated my_post_key (debugging.md #23).
     if ($mybb->request_method !== 'post') {
@@ -235,6 +245,9 @@ function blacklist_acp_delete_category(): void
 
     $db->delete_query('blacklist_categories', 'id = ' . $id);
     $db->delete_query('blacklist_entries', 'category_id = ' . $id);
+
+    $hook_args = ['category_id' => $id];
+    $plugins->run_hooks('blacklist_category_deleted', $hook_args);
 
     flash_message($lang->blacklist_category_deleted, 'success');
     admin_redirect('index.php?module=tools-blacklist');
@@ -275,7 +288,7 @@ function blacklist_acp_toggle_category(): void
 
 function blacklist_acp_category_form(?array $cat, array $data, array $errors): void
 {
-    global $db, $mybb, $lang, $page;
+    global $db, $mybb, $lang, $page, $plugins;
 
     $is_edit = $cat !== null;
     $title   = $is_edit ? $lang->blacklist_acp_edit_category : $lang->blacklist_acp_add_category;
@@ -418,6 +431,15 @@ function blacklist_acp_category_form(?array $cat, array $data, array $errors): v
         $lang->blacklist_desc_sort_order,
         $form->generate_text_box('sort_order', (int) ($data['sort_order'] ?? 0), ['style' => 'width:80px'])
     );
+
+    // Extra rows from other plugins (e.g. RPG Economy penalty)
+    $hook_args = [
+        'category'       => $cat,
+        'data'           => $data,
+        'form'           => $form,
+        'form_container' => $form_container,
+    ];
+    $plugins->run_hooks('blacklist_category_form', $hook_args);
 
     $form_container->end();
 

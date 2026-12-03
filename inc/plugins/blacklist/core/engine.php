@@ -352,9 +352,23 @@ class Blacklist_Engine
             'run_id'          => $run_id,
         ];
 
-        $entry_id = $this->db->insert_query('blacklist_entries', $insert);
+        $entry_id = (int) $this->db->insert_query('blacklist_entries', $insert);
 
-        return (int) $entry_id;
+        // Let other plugins react (e.g. RPG Economy deducts a penalty)
+        global $plugins;
+        if (is_object($plugins)) {
+            $hook_args = [
+                'entry_id'    => $entry_id,
+                'uid'         => $uid,
+                'category_id' => $category_id,
+                'run_id'      => $run_id,
+                'scene_id'    => $scene_id ?? 0,
+                'thread_id'   => $thread_id ?? 0,
+            ];
+            $plugins->run_hooks('blacklist_entry_created', $hook_args);
+        }
+
+        return $entry_id;
     }
 
     /**

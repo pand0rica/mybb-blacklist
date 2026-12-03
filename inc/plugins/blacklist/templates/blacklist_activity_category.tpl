@@ -4,6 +4,7 @@
 			<td class="tcat" colspan="2">
 				<strong>{$cat_name}</strong>
 				<div class="blacklist-activity-condition smalltext">{$condition_str}</div>
+				{$cat_extra_html}
 			</td>
 		</tr>
 		<tr>
