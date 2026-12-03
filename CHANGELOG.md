@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- **Hooks for other plugins.** `blacklist_entry_created` (entry_id, uid, category_id, run_id, scene_id, thread_id) fires for every new entry – task, “Start new blacklist” and manual team entries alike. In the ACP category form, `blacklist_category_form` (category, data, form, form_container) lets other plugins add rows; `blacklist_category_saved` (category_id, is_new) and `blacklist_category_deleted` (category_id) let them store or remove their own per-category settings. `blacklist_category_info` (category, context `blacklist`/`activity`, html) adds a line below the category name on the blacklist and in the activity overview (templates `blacklist_category` and `blacklist_activity_category` got `{$cat_extra_html}` – deactivate + activate the plugin after updating). Used by RPG Economy for an automatic penalty per category, shown on both pages.
+
 ### Fixed
 - **PHP 8 warning on the blacklist page.** `$usercpnav` is initialised before the page template is evaluated, so the undefined-variable warning is gone.
 - **Scene finished hook.** Logbook hook `logbook_scene_finished_changed`: the handler waited for a `finished` flag that Logbook no longer sends (finished is stored per participant now), so it never did anything. Open entries of a scene were only cleaned up by the task or when opening the blacklist page. The handler now resolves the toggling participant's own entries for that scene once they are no longer active, and all entries of the scene once at most one active participant is left.

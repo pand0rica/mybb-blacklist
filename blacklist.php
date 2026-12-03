@@ -218,6 +218,7 @@ if ($action === 'activity') {
         $cat_name      = htmlspecialchars_uni($category['name']);
         $threshold     = (int) $category['threshold_days'];
         $condition_str = blacklist_activity_condition($category['type'], $threshold, $lang);
+        $cat_extra_html = blacklist_category_extra_html($category, 'activity');
 
         $col_user_header = $lang->blacklist_col_user;
         $col_header      = $category['type'] === 'scene_wait'
@@ -354,8 +355,9 @@ if ($active_run) {
             continue;
         }
 
-        $entries_html = '';
-        $cat_name     = htmlspecialchars_uni($category['name']);
+        $entries_html   = '';
+        $cat_name       = htmlspecialchars_uni($category['name']);
+        $cat_extra_html = blacklist_category_extra_html($category, 'blacklist');
 
         $has_scene_col = $category['type'] === 'scene_wait';
         if ($has_scene_col) {
@@ -523,6 +525,24 @@ output_page($page);
 // ------------------------------------------------------------------
 // Entry rendering helpers
 // ------------------------------------------------------------------
+
+/**
+ * Extra HTML below a category heading, provided by other plugins via the hook
+ * blacklist_category_info (e.g. RPG Economy shows its penalty). Listeners must
+ * return escaped HTML; the blacklist itself adds nothing.
+ *
+ * @param array  $category Category row
+ * @param string $context  'blacklist' (current list) or 'activity' (simulation)
+ */
+function blacklist_category_extra_html(array $category, string $context): string
+{
+    global $plugins;
+
+    $hook_args = ['category' => $category, 'context' => $context, 'html' => ''];
+    $plugins->run_hooks('blacklist_category_info', $hook_args);
+
+    return is_string($hook_args['html']) ? $hook_args['html'] : '';
+}
 
 /**
  * Build the user cell HTML for a blacklist entry.

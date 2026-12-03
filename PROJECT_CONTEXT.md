@@ -91,7 +91,15 @@ nur fehlende Settings nach.
 | `admin_load` | `blacklist_load_admin_language` | Admin-Sprachdatei + Task-Schedule-Sync |
 
 ## Eigene Hooks / API
-Keine.
+| Hook | Ort | Argumente (Array, per Referenz) |
+|---|---|---|
+| `blacklist_entry_created` | `Blacklist_Engine::createEntry()` – Task, neue Runde, manueller Eintrag | `entry_id`, `uid`, `category_id`, `run_id`, `scene_id`, `thread_id` |
+| `blacklist_category_form` | ACP-Kategorieformular, vor `$form_container->end()` | `category` (?array), `data`, `form`, `form_container` – eigene Zeilen per `output_row()` |
+| `blacklist_category_saved` | ACP, nach Insert/Update der Kategorie | `category_id`, `is_new` |
+| `blacklist_category_deleted` | ACP, nach dem Löschen der Kategorie | `category_id` |
+| `blacklist_category_info` | `blacklist.php`, je Kategorie (Blacklist + Aktivitätsübersicht) über `blacklist_category_extra_html()` | `category`, `context` (`blacklist`/`activity`), `html` – fertig escaptes HTML, landet als `{$cat_extra_html}` unter dem Kategorienamen |
+
+Genutzt von RPG Economy (Abzug je Kategorie). Keine Logik der Blacklist hängt an Listenern.
 
 ## Abhängigkeiten
 - **Logbook** (erforderlich für `scene_wait`/`no_active_scene`): Tabellen `logbook`,
